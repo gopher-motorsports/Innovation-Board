@@ -30,6 +30,7 @@ CAN_HandleTypeDef* CAN_bus2;
 
 // Private function Prototypes
 void toggle_hbeat();
+void update_RTM_LEDs();
 
 void init_inno_board(CAN_HandleTypeDef* hcan_ptr_0, CAN_HandleTypeDef* hcan_ptr_1){
 	CAN_bus1 = hcan_ptr_0;
@@ -40,7 +41,7 @@ void init_inno_board(CAN_HandleTypeDef* hcan_ptr_0, CAN_HandleTypeDef* hcan_ptr_
 }
 
 void main_loop() {
-
+	update_RTM_LEDs();
 	toggle_hbeat();
 }
 
@@ -62,3 +63,9 @@ void toggle_hbeat(){
 
 }
 
+void update_RTM_LEDs(){
+	HAL_GPIO_WritePin(Lamp_LED_GPIO_Port, Lamp_LED_Pin,
+			HAL_GPIO_ReadPin(Lamp_Signal_GPIO_Port, Lamp_Signal_Pin));
+	HAL_GPIO_WritePin(RTM_EN_LED_GPIO_Port, RTM_EN_LED_Pin,
+			HAL_GPIO_ReadPin(RTM_EN_MCU_GPIO_Port, RTM_EN_MCU_Pin));
+}
