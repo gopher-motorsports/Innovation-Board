@@ -49,6 +49,9 @@ void init_Pump(TIM_HandleTypeDef* timer_address, U32 channel){
 
 float inv_temp = 0;
 float motor_temp = 0;
+//float linear_temp_range = COOLING_MAXIMUM_TEMP - 0.0; //range is from [THRESH, MAXIUMUM_TEMP]
+float linear_pump_range = PUMP_100_PERCENT - PUMP_20_PERCENT;
+
 void update_cooling() {
 
 	float inv_temp = fvcControllerTemp_C.data;
@@ -63,19 +66,17 @@ void update_cooling() {
 	float testing_timer = 0.0;
 	float testing_growth = 5.0;
 	if (HAL_GetTick() - testing_timer > testing_time_interval){
-		above_inv_temp = above_inv_temp + testing_growth;
-		above_motor_temp = above_inv_temp + testing_growth;
+		above_inv_temp += testing_growth;
+		above_motor_temp += testing_growth;
 		testing_timer = HAL_GetTick();
 	}
 	// TODO: TESTING VARIABLES
 
-	//float linear_temp_range = COOLING_MAXIMUM_TEMP - 0.0; //range is from [THRESH, MAXIUMUM_TEMP]
-	float linear_pump_range = PUMP_100_PERCENT - PUMP_20_PERCENT;
-
 	if ((above_inv_temp > 0 || above_motor_temp > 0 || (swButon4_state.data)) && current_Pump_State == OFF) {
-		cooling_startup = TRUE;
+		cooling_startup = TRUE;	//If the inverter or motor are above the temperature threshold, then turn on the pump.
+								//Can also be manually turned on using button4.
 	}
-	else if ((above_inv_temp < 0 || above_motor_temp < 0) && current_Pump_State == DYANAMIC_COOLING){
+	else if ((above_inv_temp < 0 && above_motor_temp < 0) && current_Pump_State == DYANAMIC_COOLING){
 		current_Pump_State = OFF; //If temperatures are below the threshold and the pump is not doing startup
 								  //then it will turn off
 	}
@@ -85,7 +86,7 @@ void update_cooling() {
 		current_Pump_State = STARTUP_COOLING;
 	}
 	else if (current_Pump_State == STARTUP_COOLING && HAL_GetTick() - startup_timer_pump > STARTUP_DURATION_ms) {
-		current_Pump_State = DYANAMIC_COOLING; //After STARTUP_FULL's full duration then TEMPERATURE_MAP is used
+		current_Pump_State = DYANAMIC_COOLING; //After STARTUP_FULL's full duration then DYANAMIC_COOLING is used
 		cooling_startup = FALSE;
 	}
 
@@ -108,7 +109,7 @@ void update_cooling() {
 
 	__HAL_TIM_SET_COMPARE(PUMP_PWM_Timer, PUMP_Channel, pump_pwm_signal);
 
-		//radiator fan
+	//radiator fan
 	if ((inv_temp > INVERTER_FAN_THRESH_C) || (motor_temp > MOTOR_FAN_THRESH_C) || (swButon4_state.data)) {
 			rad_fan_state = RAD_FAN_ON;
 			cooling_timer_fan = HAL_GetTick();
