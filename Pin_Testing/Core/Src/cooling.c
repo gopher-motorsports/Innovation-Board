@@ -58,8 +58,8 @@ void update_cooling() {
 	float motor_temp = fvcMotorTemp_C.data;
 
 	// Set upper bound for temperature
-	float above_inv_temp = 0.0;//TODO: TESTING inv_temp - INVERTER_PUMP_POWER_ON_THRESH;
-	float above_motor_temp = 0.0;//TODO: TESTING motor_temp - MOTOR_PUMP_THRESH_C;
+	float above_inv_temp = 0.0;//TODO: CHANGED FOR TESTING, use: inv_temp - INVERTER_PUMP_POWER_ON_THRESH;
+	float above_motor_temp = 0.0;//TODO: CHANGED FOR TESTING, use: motor_temp - MOTOR_PUMP_THRESH_C;
 
 	// TODO: TESTING VARIABLES
 	float testing_time_interval_ms = 5000.0;
@@ -103,7 +103,7 @@ void update_cooling() {
 			float highest_temp = fmaxf(above_inv_temp, above_motor_temp);
 			if (highest_temp < 0) { highest_temp = 0; }
 			if (highest_temp > COOLING_MAXIMUM_TEMP) { highest_temp = COOLING_MAXIMUM_TEMP; }
-			pump_pwm_signal = linear_pump_range - ((highest_temp / COOLING_MAXIMUM_TEMP) * (linear_pump_range));
+			pump_pwm_signal = PUMP_100_PERCENT - ((highest_temp / COOLING_MAXIMUM_TEMP) * (linear_pump_range));
 			break;
 	}
 
