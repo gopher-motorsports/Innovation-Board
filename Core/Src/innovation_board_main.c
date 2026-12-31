@@ -11,6 +11,7 @@
 // Local File Includes
 #include "main.h"
 #include "innovation_board_main.h"
+#include "cooling.h"
 
 // Gopher Libraries
 #include "gopher_sense.h"
@@ -43,6 +44,7 @@ void init_inno_board(CAN_HandleTypeDef* hcan_ptr_0, CAN_HandleTypeDef* hcan_ptr_
 void main_loop() {
 	update_RTM_LEDs();
 	toggle_hbeat();
+	update_cooling();
 }
 
 
